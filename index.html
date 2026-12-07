@@ -33,9 +33,12 @@ select{border:1px solid var(--line);border-radius:8px;padding:2px;font-size:13px
 .add input{flex:1;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
 .btn{background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer}
 #note{color:var(--mute)}
+.h{cursor:grab;color:var(--mute);padding:4px 6px;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;line-height:1}
+.ghost{opacity:.35}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 </head><body><main>
 <h1>رفايع</h1><p id="stat">جارِ التحميل…</p>
 <div class="legend"><span><i class="dot" style="background:var(--must)"></i>لازم يتشرى</span><span><i class="dot" style="background:var(--should)"></i>مش ضروري بس يُفضّل</span><span><i class="dot" style="background:var(--no)"></i>مش محتاجينه خالص</span></div>
@@ -55,20 +58,25 @@ function render(){
   const s=el("section"),h=el("div",{className:"ch"});
   const cn=el("input",{value:c.n});cn.onchange=()=>{c.n=cn.value;save()};
   const cx=el("button",{className:"x",textContent:"×",title:"احذف القسم"});cx.onclick=()=>{if(c.items.length&&!confirmBox(cx))return;D.cats=D.cats.filter(z=>z!==c);save()};
-  h.append(cn,cx);s.append(h);
+  s.dataset.c=c.id;h.append(el("span",{className:"h",textContent:"⋮⋮",title:"اسحب لترتيب القسم"}),cn,cx);s.append(h);const w=el("div",{className:"items"});s.append(w);
   c.items.forEach(it=>{n++;if(it.b)b++;
-   const r=el("div",{className:"it"+(it.b?" done":"")});r.dataset.l=it.l;
+   const r=el("div",{className:"it"+(it.b?" done":"")});r.dataset.l=it.l;r.dataset.id=it.id;
    const k=el("button",{className:"chk",textContent:it.b?"✓":"",title:"اتشرى"});k.onclick=()=>{it.b=!it.b;save()};
    const nm=el("input",{className:"nm",value:it.n});nm.onchange=()=>{it.n=nm.value;save()};
    const q=el("input",{className:"q",type:"number",min:1,value:it.q});q.onchange=()=>{it.q=Math.max(1,+q.value||1);save()};
    const x=el("button",{className:"x",textContent:"×",title:"احذف"});x.onclick=()=>{c.items=c.items.filter(z=>z!==it);save()};
-   r.append(k,nm,q,sel(it.l,v=>{it.l=v;save()}),x);s.append(r)});
+   r.append(el("span",{className:"h",textContent:"⋮⋮",title:"اسحب للترتيب"}),k,nm,q,sel(it.l,v=>{it.l=v;save()}),x);w.append(r)});
   const a=el("div",{className:"add"}),ai=el("input",{placeholder:"صنف جديد…"}),aq=el("input",{className:"q",type:"number",min:1,value:1});
   let al=2;const as=sel(2,v=>al=v),ab=el("button",{className:"btn",textContent:"+"});
   const go=()=>{if(!ai.value.trim())return;c.items.push({id:uid(),n:ai.value.trim(),q:Math.max(1,+aq.value||1),l:al,b:false});save()};
   ab.onclick=go;ai.onkeydown=e=>{if(e.key==="Enter")go()};
   a.append(ai,aq,as,ab);s.append(a);box.append(s)});
+ if(window.Sortable)box.querySelectorAll(".items").forEach(w=>new Sortable(w,{group:"it",handle:".h",animation:150,ghostClass:"ghost",onStart:()=>drag=true,onEnd:reorder}));
  $("stat").textContent=`اتشرى ${b} من ${n}`}
+let drag=false;
+function reorder(){drag=false;const all={},cm={};D.cats.forEach(c=>{cm[c.id]=c;c.items.forEach(i=>all[i.id]=i)});
+ D.cats=[...$("list").children].map(s=>{const c=cm[s.dataset.c];c.items=[...s.querySelector(".items").children].map(r=>all[r.dataset.id]).filter(Boolean);return c});save()}
+if(window.Sortable)new Sortable($("list"),{handle:".ch .h",animation:150,ghostClass:"ghost",onStart:()=>drag=true,onEnd:reorder});
 function confirmBox(b){if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent="متأكد؟";setTimeout(()=>{delete b.dataset.ok;b.textContent="×"},3000);return false}
 $("ac").onclick=()=>{const v=$("nc").value.trim();if(!v||!D)return;D.cats.push({id:uid(),n:v,items:[]});$("nc").value="";save()};
 const firebaseConfig = {
@@ -84,6 +92,6 @@ const SEED={"cats": [{"id": "c1", "n": "🍳 رفايع المطبخ", "items": 
  try{firebase.initializeApp(firebaseConfig);ref=firebase.firestore().doc("lists/main")}catch(e){$("stat").textContent="إعدادات Firebase ناقصة.";return}
  ref.onSnapshot(s=>{clearTimeout(t);
   if(!s.exists){D=JSON.parse(JSON.stringify(SEED));save();return}
-  if(document.activeElement&&document.activeElement.tagName==="INPUT"&&D)return;D=s.data();render()},
+  if(drag)return;if(document.activeElement&&document.activeElement.tagName==="INPUT"&&D)return;D=s.data();render()},
   e=>{clearTimeout(t);$("stat").textContent="حصلت مشكلة في التحميل: "+e.code})})();
 </script></body></html>
