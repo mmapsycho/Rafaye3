@@ -43,6 +43,7 @@ select{border:1px solid var(--line);border-radius:8px;padding:2px;font-size:13px
 <script>
 window.__e=[];function __show(){var d=document.getElementById("err");if(d&&__e.length){d.style.display="block";d.textContent="⚠️ صوّر الشاشة دي وابعتها:\n"+__e.join("\n")+"\n\n"+navigator.userAgent}}
 window.onerror=function(m,s,l){__e.push(m+" ("+String(s||"").split("/").pop()+":"+l+")");__show()};
+var __t0=Date.now();setInterval(function(){var s=document.getElementById("stat");if(!s||s.textContent.indexOf("جارِ التحميل")!==0)return;var k=Math.round((Date.now()-__t0)/1000);s.textContent="جارِ التحميل… "+k;if(k===15){__e.push("stuck 15s: D="+(typeof D)+" ref="+(typeof ref)+" firebase="+(typeof firebase));__show()}},1000);
 window.addEventListener("load",function(){if(!window.firebase)__e.push("Firebase library did not load");if(!window.Sortable)__e.push("Sortable did not load");__show()});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -54,7 +55,7 @@ window.addEventListener("load",function(){if(!window.firebase)__e.push("Firebase
 <div class="legend"><span><i class="dot" style="background:var(--must)"></i>لازم يتشرى</span><span><i class="dot" style="background:var(--should)"></i>مش ضروري بس يُفضّل</span><span><i class="dot" style="background:var(--no)"></i>مش محتاجينه خالص</span></div>
 <div id="list"></div>
 <div class="add" style="border-radius:14px"><input id="nc" placeholder="قسم جديد…"><button class="btn" id="ac">أضف قسم</button></div>
-<p id="note"></p>
+<p id="note"></p><p style="font-size:11px;color:var(--mute)">v4</p>
 </main><script>
 let D=null,ref=null,canW=true;const $=s=>document.getElementById(s);
 const L=[["2","لازم"],["1","يُفضّل"],["0","مش محتاج"]];
