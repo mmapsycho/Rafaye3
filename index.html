@@ -35,12 +35,16 @@ select{border:1px solid var(--line);border-radius:8px;padding:2px;font-size:13px
 #note{color:var(--mute)}
 .h{cursor:grab;color:var(--mute);padding:4px 6px;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;line-height:1}
 .ghost{opacity:.35}
+#stat{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.pill b{font-weight:600}.g{color:var(--green)}.r{color:var(--red)}
+.cnt{display:flex;gap:4px;flex:none}.cnt .pill{font-size:12px;padding:1px 8px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 </head><body><main>
-<h1>رفايع</h1><p id="stat">جارِ التحميل…</p>
+<h1>رفايع</h1><div id="stat">جارِ التحميل…</div><p></p>
 <div class="legend"><span><i class="dot" style="background:var(--must)"></i>لازم يتشرى</span><span><i class="dot" style="background:var(--should)"></i>مش ضروري بس يُفضّل</span><span><i class="dot" style="background:var(--no)"></i>مش محتاجينه خالص</span></div>
 <div id="list"></div>
 <div class="add" style="border-radius:14px"><input id="nc" placeholder="قسم جديد…"><button class="btn" id="ac">أضف قسم</button></div>
@@ -53,13 +57,13 @@ function el(t,p={},...k){const e=document.createElement(t);Object.assign(e,p);k.
 function sel(v,f){const s=el("select");L.forEach(([a,b])=>s.append(el("option",{value:a,textContent:b})));s.value=String(v);s.onchange=()=>f(+s.value);return s}
 async function save(){render();if(!ref||!canW)return;try{await ref.set(D)}catch(e){$("note").textContent="ما اتحفظش التعديل — اتأكد من النت وجرّب تاني."}}
 function render(){
- const box=$("list");box.textContent="";let n=0,b=0;
+ const box=$("list");box.textContent="";let n=0,b=0;const T={2:0,1:0,0:0},M={2:0,1:0,0:0};
  D.cats.forEach(c=>{
   const s=el("section"),h=el("div",{className:"ch"});
   const cn=el("input",{value:c.n});cn.onchange=()=>{c.n=cn.value;save()};
   const cx=el("button",{className:"x",textContent:"×",title:"احذف القسم"});cx.onclick=()=>{if(c.items.length&&!confirmBox(cx))return;D.cats=D.cats.filter(z=>z!==c);save()};
-  s.dataset.c=c.id;h.append(el("span",{className:"h",textContent:"⋮⋮",title:"اسحب لترتيب القسم"}),cn,cx);s.append(h);const w=el("div",{className:"items"});s.append(w);
-  c.items.forEach(it=>{n++;if(it.b)b++;
+  s.dataset.c=c.id;const cb=c.items.filter(i=>i.b).length,cnt=el("span",{className:"cnt"},pill(cb+" اتشرى","g"),pill((c.items.length-cb)+" لسه","r"));h.append(el("span",{className:"h",textContent:"⋮⋮",title:"اسحب لترتيب القسم"}),cn,cnt,cx);s.append(h);const w=el("div",{className:"items"});s.append(w);
+  c.items.forEach(it=>{n++;T[it.l]++;if(it.b)b++;else M[it.l]++;
    const r=el("div",{className:"it"+(it.b?" done":"")});r.dataset.l=it.l;r.dataset.id=it.id;
    const k=el("button",{className:"chk",textContent:it.b?"✓":"",title:"اتشرى"});k.onclick=()=>{it.b=!it.b;save()};
    const nm=el("input",{className:"nm",value:it.n});nm.onchange=()=>{it.n=nm.value;save()};
@@ -72,7 +76,8 @@ function render(){
   ab.onclick=go;ai.onkeydown=e=>{if(e.key==="Enter")go()};
   a.append(ai,aq,as,ab);s.append(a);box.append(s)});
  if(window.Sortable)box.querySelectorAll(".items").forEach(w=>new Sortable(w,{group:"it",handle:".h",animation:150,ghostClass:"ghost",onStart:()=>drag=true,onEnd:reorder}));
- $("stat").textContent=`اتشرى ${b} من ${n}`}
+ const st=$("stat");st.textContent="";st.append(pill("الكل "+n),pill("اتشرى "+b,"g"),pill("لسه "+(n-b),"r"),pill("🔴 لازم: لسه "+M[2]+" من "+T[2]),pill("🟡 يُفضّل: لسه "+M[1]+" من "+T[1]),pill("⚫ مش محتاج: لسه "+M[0]+" من "+T[0]))}
+function pill(t,c){return el("span",{className:"pill"+(c?" "+c:""),textContent:t})}
 let drag=false;
 function reorder(){drag=false;const all={},cm={};D.cats.forEach(c=>{cm[c.id]=c;c.items.forEach(i=>all[i.id]=i)});
  D.cats=[...$("list").children].map(s=>{const c=cm[s.dataset.c];c.items=[...s.querySelector(".items").children].map(r=>all[r.dataset.id]).filter(Boolean);return c});save()}
