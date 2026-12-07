@@ -49,13 +49,14 @@ window.addEventListener("load",function(){if(!window.firebase)__e.push("Firebase
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
-</head><body><main>
+</head><body><span style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;font-size:12px;color:var(--mute);z-index:20">v5</span>
+<main>
 <pre id="err" style="display:none;white-space:pre-wrap;background:#fff3cd;color:#000;padding:10px;border-radius:10px;font-size:12px;direction:ltr;text-align:left"></pre>
 <h1>رفايع</h1><div id="stat">جارِ التحميل…</div><p></p>
 <div class="legend"><span><i class="dot" style="background:var(--must)"></i>لازم يتشرى</span><span><i class="dot" style="background:var(--should)"></i>مش ضروري بس يُفضّل</span><span><i class="dot" style="background:var(--no)"></i>مش محتاجينه خالص</span></div>
 <div id="list"></div>
 <div class="add" style="border-radius:14px"><input id="nc" placeholder="قسم جديد…"><button class="btn" id="ac">أضف قسم</button></div>
-<p id="note"></p><p style="font-size:11px;color:var(--mute)">v4</p>
+<p id="note"></p>
 </main><script>
 let D=null,ref=null,canW=true;const $=s=>document.getElementById(s);
 const L=[["2","لازم"],["1","يُفضّل"],["0","مش محتاج"]];
